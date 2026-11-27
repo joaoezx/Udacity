@@ -1,0 +1,113 @@
+"""
+Program Management Knowledge Agent - Starter Code
+
+This program demonstrates two approaches to answering program management questions:
+1. Using hardcoded knowledge
+2. Using an LLM API
+
+Complete the TODOs to build your knowledge agent.
+"""
+
+from openai import OpenAI
+import os
+from dotenv import load_dotenv
+
+# TODO: Initialize the OpenAI client if API key is available
+# Hint: Use os.getenv() to get the API key from environment variables
+load_dotenv()
+
+openai_api_key = os.getenv("OPENAI_API_KEY")
+
+client = OpenAI(base_url="https://openai.vocareum.com/v1", api_key=openai_api_key) if openai_api_key else None
+
+def get_hardcoded_answer(question):
+    
+    """
+    Return answers to program management questions using hardcoded knowledge.
+    
+    Args:
+        question (str): The question about program management
+        
+    Returns:
+        str: The answer to the question
+    """
+    # TODO: Convert question to lowercase for easier matching
+    question_Lower = question.lower()
+    # TODO: Implement responses for at least 5 common program management questions
+    # Include questions about: Gantt charts, Agile, sprints, critical path, and milestones
+ 
+    if "gantt chart" in question_Lower:
+        return "A Gantt chart is a type of bar chart that illustrates a project schedule, showing start and end dates of tasks."
+    elif "agile" in question_Lower:
+        return "Agile is an approach to project management that focuses on flexibility, collaboration, and delivering work in small increments."
+    elif "sprint" in question_Lower:
+        return "Sprints are short, fixed periods of time during which a team works to complete a specific set of tasks."
+    elif "critical path" in question_Lower:
+        return "The critical path is the sequence of tasks that determines the minimum time needed to complete a project."
+    elif "milestones" in question_Lower:
+        return "Milestones are significant events or achievements that mark important points in a project."
+    else:
+        return "I don't know how to answer about this subject"
+
+    # TODO: Add a default response for questions not in your knowledge base
+    pass
+
+def get_llm_answer(question):
+    """
+    Get answers to program management questions using an LLM API.
+    
+    Args:
+        question (str): The question about program management
+        
+    Returns:
+        str: The answer from the LLM
+    """
+    # TODO: Check if the LLM client is initialized
+    if client is None:
+        return "LLM client not initialized."
+    # TODO: Implement the API call to get an answer from the LLM
+    # Use a system message to specify that the LLM should act as a program management expert
+    response = client.chat.completions.create(
+    model="gpt-4.1-mini",
+    messages=[
+        {"role": "system", "content": "You are an expert assistant specializing in program management. Provide clear and concise answers to program management questions."},
+        {"role": "user", "content": question}
+    ],
+    max_tokens=200
+)
+
+    return response.choices[0].message.content
+    # TODO: Add error handling for API calls
+    pass
+
+# Demo function to compare both approaches
+def compare_answers(question):
+    """Compare answers from both approaches for a given question."""
+    print(f"\nQuestion: {question}")
+    print("-" * 50)
+    
+    # TODO: Get and display the hardcoded answer
+    resposta = get_hardcoded_answer(question)
+    print("Hardcoded Answer:", resposta)
+    # TODO: Get and display the LLM answer (or a placeholder message)
+    resposta2 = get_llm_answer(question)
+    print("LLM Answer:", resposta2)
+    print("=" * 50)
+
+# Demo with sample questions
+if __name__ == "__main__":
+    print("PROGRAM MANAGEMENT KNOWLEDGE AGENT DEMO")
+    print("=" * 50)
+    
+    # TODO: Create a list of sample program management questions
+    sample_questions = [
+     "What is a Gantt chart?",
+     "Tell me about Agile methodology.",
+     "What are key project milestones?",
+     "What is risk management in projects?", # This one might not be hardcoded
+     "Can you explain a sprint review?"
+    ]
+    # TODO: Loop through the questions and compare answers
+
+    for question in sample_questions:
+        compare_answers(question)
